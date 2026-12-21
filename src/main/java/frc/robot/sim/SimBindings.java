@@ -1,7 +1,7 @@
 package frc.robot.sim;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.wpilibj2.command.InstantCommand;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.command2.InstantCommand;
 import frc.DELib26.bindings.Bindings;
 import frc.DELib26.util.FieldUtil;
 import frc.DELib26.util.dashboard.DashboardUtils;

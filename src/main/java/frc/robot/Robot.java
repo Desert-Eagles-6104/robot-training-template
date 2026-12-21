@@ -4,12 +4,12 @@ import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.Utils;
 import com.pathplanner.lib.commands.PathfindingCommand;
 import com.pathplanner.lib.pathfinding.Pathfinding;
-import edu.wpi.first.cameraserver.CameraServer;
-import edu.wpi.first.cscore.UsbCamera;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import org.wpilib.vision.stream.CameraServer;
+import org.wpilib.vision.camera.UsbCamera;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.driverstation.DriverStation;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.CommandScheduler;
 import frc.DELib26.autos.LocalADStarAK;
 import frc.DELib26.subsystems.vision.visionUtil.VisionFieldPoseEstimate;
 import frc.DELib26.util.LoggerUtil;
@@ -68,7 +68,7 @@ public class Robot extends LoggedRobot {
 			try {
 				Files.createDirectories(logDir);
 			} catch (Exception ignored) {
-				DriverStation.reportError("Could not create log directory: " + logDir, false);
+				org.wpilib.driverstation.DriverStationErrors.reportError("Could not create log directory: " + logDir, false);
 			}
 			Logger.addDataReceiver(new WPILOGWriter(logDir.toString()));
 			Logger.addDataReceiver(new NT4Publisher());
@@ -81,17 +81,13 @@ public class Robot extends LoggedRobot {
 		try {
 			Files.createDirectories(sysidDir);
 		} catch (Exception ignored) {
-			DriverStation.reportError("Could not create sysid directory: " + sysidDir.toString(), false);
+			org.wpilib.driverstation.DriverStationErrors.reportError("Could not create sysid directory: " + sysidDir.toString(), false);
 		}
 
 		SignalLogger.setPath(sysidDir.toString());
 		Logger.start();
 		// Create the RobotContainer AFTER starting the logger!
 		RobotContainer.getInstance();
-	}
-
-	@Override
-	public void robotInit() {
 		Pathfinding.setPathfinder(new LocalADStarAK());
 		// Notify the FMS (Field Management System) connected at robot initialization.
 		// This ensures the FMS at the time of initialization is used, as it may differ
@@ -102,7 +98,7 @@ public class Robot extends LoggedRobot {
 			try {
 				cam.setFPS(Constants.RobotConstants.USB_CAMERA_FPS);
 			} catch (Exception e) {
-				DriverStation.reportWarning(
+				org.wpilib.driverstation.DriverStationErrors.reportWarning(
 						"Failed to initialize camera " + i + ": " + e.getMessage(),
 						false
 				);
@@ -110,8 +106,6 @@ public class Robot extends LoggedRobot {
 
 		}
 		CommandScheduler.getInstance().schedule(PathfindingCommand.warmupCommand());
-		// In match, this is is overridden to false by the FMS so no problems there.
-		DriverStation.silenceJoystickConnectionWarning(true);
 	}
 
 
@@ -215,19 +209,19 @@ public class Robot extends LoggedRobot {
 	}
 
 	@Override
-	public void testInit() {
+	public void utilityInit() {
 		CommandScheduler.getInstance().cancelAll();
 		CommandScheduler.getInstance().getActiveButtonLoop().clear();
 		BindingsManager.getInstance().testModeInit();
 	}
 
 	@Override
-	public void testPeriodic() {
+	public void utilityPeriodic() {
 		BindingsManager.getInstance().testModePeriodic();
 	}
 
 	@Override
-	public void testExit() {
+	public void utilityExit() {
 	}
 
 	@Override

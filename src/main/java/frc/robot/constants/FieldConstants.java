@@ -1,10 +1,10 @@
 package frc.robot.constants;
 
-import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.apriltag.AprilTagFields;
-import edu.wpi.first.math.geometry.*;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import org.wpilib.fields.Field;
+import org.wpilib.fields.Fields;
+import org.wpilib.math.geometry.*;
+import org.wpilib.math.util.Units;
+import org.wpilib.driverstation.Alliance;
 import frc.DELib26.util.FieldUtil;
 import org.photonvision.estimation.TargetModel;
 
@@ -13,10 +13,10 @@ import java.util.EnumMap;
 import static frc.DELib26.util.FieldUtil.*;
 
 public class FieldConstants {
-	public static final AprilTagFieldLayout FIELD_LAYOUT;
+	public static final Field FIELD_LAYOUT;
 
 	static {
-		FIELD_LAYOUT = AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
+		FIELD_LAYOUT = Field.loadField(Fields.FRC_2026_REBUILT_WELDED);
 	}
 
 	public static final double FIELD_WIDTH = 8.069;
@@ -162,7 +162,7 @@ public class FieldConstants {
 
 	public static Pose2d getAllianceRightCornerPosition() {
 		return isBlueAllianceOrDefault()
-				? new Pose2d(0, 0, Rotation2d.kZero)
+				? new Pose2d(0, 0, Rotation2d.ZERO)
 				: new Pose2d(FIELD_LENGTH, FIELD_WIDTH, Rotation2d.k180deg);
 	}
 
@@ -265,7 +265,7 @@ public class FieldConstants {
 
 		public static Translation2d getTrenchPoint(Alliance alliance, Side side, TrenchPoint point) {
 			Translation2d base = BLUE.get(side).get(point);
-			return (alliance == Alliance.Blue) ? base : blueToRed(base);
+			return (alliance == Alliance.BLUE) ? base : blueToRed(base);
 		}
 
 		public static Translation2d getTrenchPointWithXOffset(Alliance alliance, Side side, TrenchPoint point, double xOffsetMeters) {
@@ -282,7 +282,7 @@ public class FieldConstants {
 
 		public static final Pose2d BLUE_RIGHT_CLIMB_LATCH_POSE = new Pose2d(UPRIGHTS_X, RIGHT_UPRIGHT_Y, Rotation2d.k180deg);
 
-		public static final Pose2d BLUE_LEFT_CLIMB_LATCH_POSE = new Pose2d(UPRIGHTS_X, LEFT_UPRIGHT_Y, Rotation2d.kZero);
+		public static final Pose2d BLUE_LEFT_CLIMB_LATCH_POSE = new Pose2d(UPRIGHTS_X, LEFT_UPRIGHT_Y, Rotation2d.ZERO);
 
 		public static Pose2d getClimbLatchPose(Side side) {
 			if (side == Side.RIGHT) {

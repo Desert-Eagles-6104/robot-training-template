@@ -1,8 +1,8 @@
 package frc.robot.autos;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.PrintCommand;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.PrintCommand;
 
 import java.util.LinkedHashMap;
 import java.util.Map;

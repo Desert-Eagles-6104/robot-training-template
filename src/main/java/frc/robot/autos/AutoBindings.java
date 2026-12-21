@@ -1,7 +1,7 @@
 package frc.robot.autos;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
+import org.wpilib.math.geometry.Pose2d;
+import edu.wpi.first.wpilibj.smartdashboard.Selectable;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.DELib26.bindings.Bindings;
 import frc.DELib26.util.dashboard.DashboardUtils;
@@ -16,7 +16,7 @@ public class AutoBindings extends Bindings {
 	private static final String AUTO_KEY = DASHBOARD_FOLDER + "/Auto";
 	private static final String WAIT_START_SEC_KEY = DASHBOARD_FOLDER + "/Start Wait Time (sec)";
 
-	private final SendableChooser<String> autoChooser = new SendableChooser<>();
+	private final Selectable<String> autoChooser = new Selectable<>();
 	private final Map<String, AutoProfile> autoProfilesMap;
 
 	private String lastSelected = null;
@@ -30,13 +30,13 @@ public class AutoBindings extends Bindings {
 
 		// Put options first
 		for (String key : autoProfilesMap.keySet()) {
-			autoChooser.addOption(key, key);
+			autoChooser.add(key, key);
 		}
 
 		// Then set default to a key that definitely exists in the map
-		autoChooser.setDefaultOption(AutoProfiles.STAY_KEY, AutoProfiles.STAY_KEY);
+		autoChooser.addDefault(AutoProfiles.STAY_KEY, AutoProfiles.STAY_KEY);
 
-		SmartDashboard.putData(AUTO_KEY, autoChooser);
+		Tunables.publish(AUTO_KEY, autoChooser);
 
 		DashboardUtils.setData(WAIT_START_SEC_KEY, 0, true);
 	}
@@ -51,7 +51,7 @@ public class AutoBindings extends Bindings {
 	public AutoProfile getAuto() {
 		String autoName = autoChooser.getSelected();
 		Logger.recordOutput("Auto/Selected Auto", autoName);
-		SmartDashboard.putString("Auto/Selected Auto", autoName);
+		DashboardUtils.setData("Auto/Selected Auto", autoName, false);
 
 		// Fallback so you never return null
 		AutoProfile profile = autoProfilesMap.get(autoName);

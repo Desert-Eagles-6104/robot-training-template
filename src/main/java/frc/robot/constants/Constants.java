@@ -8,8 +8,8 @@ import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
-import edu.wpi.first.units.Units;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import org.wpilib.units.Units;
+import org.wpilib.command2.sysid.SysIdRoutine;
 import frc.DELib26.motors.PIDControllerContainer;
 import frc.DELib26.subsystems.swerve.swerveUtil.COTSTalonFXSwerveConstants.SDS.MK4i;
 import frc.DELib26.subsystems.swerve.swerveUtil.SwerveConfig;
@@ -17,6 +17,7 @@ import frc.DELib26.subsystems.vision.visionUtil.VisionSubsystemConfiguration;
 import frc.DELib26.util.RunMode;
 import frc.DELib26.util.vision.CameraConfiguration;
 import frc.DELib26.util.vision.CameraModel;
+import com.ctre.phoenix6.CANBus;
 
 import java.util.Optional;
 
@@ -153,7 +154,7 @@ public final class Constants {
 				}
 
 				SWERVE_DRIVETRAIN_CONSTANTS = new SwerveDrivetrainConstants()
-						.withCANBusName(CANBUS_NAME)
+						.withNetwork(new CANBus(CANBUS_NAME))
 						.withPigeon2Id(GYRO_ID)
 						.withPigeon2Configs(
 								new Pigeon2Configuration()
@@ -209,7 +210,7 @@ public final class Constants {
 						),
 				};
 				this.filteredAprilTagDataForGyro = Optional.empty();
-				this.aprilTagFieldLayout = FieldConstants.FIELD_LAYOUT;
+				this.Field = FieldConstants.FIELD_LAYOUT;
 			}
 		}
 	}

@@ -1,8 +1,8 @@
 package frc.robot;
 
 import com.ctre.phoenix6.CANBus;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.InstantCommand;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.InstantCommand;
 import frc.DELib26.CANBus.CANBusRegistry;
 import frc.DELib26.CANBus.CANBusStatusLogger;
 import frc.DELib26.autos.PathPlannerAutoBuilder;

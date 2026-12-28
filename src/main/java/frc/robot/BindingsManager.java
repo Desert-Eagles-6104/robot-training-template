@@ -46,7 +46,6 @@ public class BindingsManager {
 	}
 
 	public void testModeInit() {
-		RobotContainer.getInstance().driverController.assignControllerType();
 		this.chooser.getSelected().getBindings().bind();
 	}
 

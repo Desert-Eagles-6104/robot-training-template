@@ -4,8 +4,6 @@ import com.ctre.phoenix6.CANBus;
 import frc.DELib26.CANBus.CANBusRegistry;
 import frc.DELib26.CANBus.CANBusStatusLogger;
 import frc.DELib26.autos.PathPlannerAutoBuilder;
-import frc.DELib26.controller.ControllerType;
-import frc.DELib26.controller.GenericController;
 import frc.DELib26.subsystems.swerve.SwerveSubsystem;
 import frc.DELib26.subsystems.swerve.swerveCommands.TeleopDrive;
 import frc.DELib26.subsystems.swerve.swerveIO.SwerveIO;
@@ -19,6 +17,7 @@ import frc.robot.sim.SimCoordinator;
 import frc.robot.subsystems.vision.Vision2026;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.InstantCommand;
+import org.wpilib.command2.button.CommandGamepad;
 
 import java.util.Optional;
 
@@ -39,7 +38,7 @@ public class RobotContainer {
 	public final Optional<SimCoordinator> simCoordinator;
 	// controllers
 	// We use ps5 as default because that is what we use in the competition
-	public final GenericController driverController = ControllerType.PS5.buildController(0);
+	public final CommandGamepad driverController = new CommandGamepad(0);
 	// subsystems
 	public final SwerveSubsystem swerveSubsystem;
 	public final VisionSubsystem visionSubsystem;
@@ -79,12 +78,10 @@ public class RobotContainer {
 		// we dont need to care about Disconnects or controls or switching because on
 		// any disconnect it will automatically disable.
 
-		this.driverController.assignControllerType();
-
 		this.swerveSubsystem.setDefaultCommand(new TeleopDrive(this.swerveSubsystem));
 
 		// pose reset
-		this.driverController.options()
+		this.driverController.start()
 				.onTrue(new InstantCommand(() -> this.swerveSubsystem.resetRotationToAllianceForward()));
 	}
 

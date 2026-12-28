@@ -1,5 +1,6 @@
 package frc.robot.constants;
 
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.MountPoseConfigs;
@@ -8,8 +9,6 @@ import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
-import org.wpilib.units.Units;
-import org.wpilib.command2.sysid.SysIdRoutine;
 import frc.DELib26.motors.PIDControllerContainer;
 import frc.DELib26.subsystems.swerve.swerveUtil.COTSTalonFXSwerveConstants.SDS.MK4i;
 import frc.DELib26.subsystems.swerve.swerveUtil.SwerveConfig;
@@ -17,7 +16,8 @@ import frc.DELib26.subsystems.vision.visionUtil.VisionSubsystemConfiguration;
 import frc.DELib26.util.RunMode;
 import frc.DELib26.util.vision.CameraConfiguration;
 import frc.DELib26.util.vision.CameraModel;
-import com.ctre.phoenix6.CANBus;
+import org.wpilib.command2.sysid.SysIdRoutine;
+import org.wpilib.units.Units;
 
 import java.util.Optional;
 

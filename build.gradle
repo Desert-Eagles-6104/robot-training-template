@@ -2,6 +2,7 @@ import groovy.json.JsonSlurper
 import java.nio.charset.StandardCharsets
 
 plugins {
+    id "java"
     id "application"
 
     id "org.wpilib.GradleRIO" version "2027.0.0-alpha-8"
@@ -25,14 +26,17 @@ def ROBOT_MAIN_CLASS = "frc.robot.Main"
 
 deploy {
     targets {
-        systemcore(getTargetTypeClass("Systemcore")) {
+        systemcore(getTargetTypeClass("SystemCore")) {
             team = project.wpilib.getTeamNumber()
+            useDefaultSystemcoreHostName()
             debug = project.wpilib.getDebugOrDefault(false)
 
             artifacts {
-                wpilibJava(getArtifactTypeClass("WPILibJavaArtifact")) {}
+                wpilibJava(getArtifactTypeClass("WPILibJavaArtifact")) {
+                    debugJni = false
+                }
 
-                staticFileDeploy(getArtifactTypeClass("FileTreeArtifact")) {
+                wpilibStaticFileDeploy(getArtifactTypeClass("FileTreeArtifact")) {
                     files = project.fileTree("src/main/deploy")
                     directory = "/home/systemcore/deploy"
                     deleteOldFiles = false
@@ -43,6 +47,8 @@ deploy {
 }
 
 def deployArtifact = deploy.targets.systemcore.artifacts.wpilibJava
+
+wpi.java.runSimWithDebugJni = false
 
 // Desktop support toggle (kept for clarity; GradleRIO uses it in some setups)
 def includeDesktopSupport = true
@@ -103,7 +109,7 @@ test {
 
 
 wpi.sim.addGui().defaultEnabled = true
-wpi.sim.addDriverstation().defaultEnabled = true
+wpi.sim.addDriverstation()
 
 
 application {
@@ -166,7 +172,17 @@ gversion {
 tasks.withType(JavaCompile).configureEach {
     dependsOn(tasks.named("createVersionFile"))
 }
-sourceSets { main { java.srcDir(gverOut) } }
+sourceSets {
+    main {
+        java {
+            srcDir(gverOut)
+
+            // TODO: Re-enable when MapleSim supports WPILib 2027.
+            exclude "**/MapleSimSwerveDrivetrain.java"
+            exclude "**/SwerveIOSim.java"
+        }
+    }
+}
 tasks.named("compileJava") { dependsOn("createVersionFile") }
 
 tasks.withType(Javadoc).configureEach {

@@ -1,11 +1,11 @@
 package frc.robot.autos;
 
-import org.wpilib.math.geometry.Pose2d;
-import edu.wpi.first.wpilibj.smartdashboard.Selectable;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.DELib26.bindings.Bindings;
 import frc.DELib26.util.dashboard.DashboardUtils;
 import org.littletonrobotics.junction.Logger;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.tunable.Selectable;
+import org.wpilib.tunable.Tunables;
 
 import java.util.Map;
 import java.util.Optional;

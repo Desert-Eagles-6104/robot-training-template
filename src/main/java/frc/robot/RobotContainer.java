@@ -1,8 +1,6 @@
 package frc.robot;
 
 import com.ctre.phoenix6.CANBus;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.InstantCommand;
 import frc.DELib26.CANBus.CANBusRegistry;
 import frc.DELib26.CANBus.CANBusStatusLogger;
 import frc.DELib26.autos.PathPlannerAutoBuilder;
@@ -12,7 +10,6 @@ import frc.DELib26.subsystems.swerve.SwerveSubsystem;
 import frc.DELib26.subsystems.swerve.swerveCommands.TeleopDrive;
 import frc.DELib26.subsystems.swerve.swerveIO.SwerveIO;
 import frc.DELib26.subsystems.swerve.swerveIO.SwerveIONoop;
-import frc.DELib26.subsystems.swerve.swerveIO.SwerveIOSim;
 import frc.DELib26.subsystems.vision.VisionSubsystem;
 import frc.DELib26.util.RunMode;
 import frc.robot.constants.Constants;
@@ -20,6 +17,8 @@ import frc.robot.constants.Constants.RobotConstants;
 import frc.robot.sim.FieldVisualization;
 import frc.robot.sim.SimCoordinator;
 import frc.robot.subsystems.vision.Vision2026;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.InstantCommand;
 
 import java.util.Optional;
 
@@ -55,9 +54,12 @@ public class RobotContainer {
 
 		this.robotState2026 = new RobotState2026();
 
-		final SwerveIO swerveIO = isSim
-				? new SwerveIOSim(Constants.SwerveConstants.SWERVE_CONFIG)
-				: new SwerveIONoop();
+		// Temporary fallback until MapleSim supports WPILib 2027.
+		final SwerveIO swerveIO = new SwerveIONoop();
+
+		if (isSim) {
+			System.err.println("MapleSim drivetrain simulation is temporarily unavailable.");
+		}
 
 		this.swerveSubsystem = new SwerveSubsystem(
 				swerveIO,
@@ -68,14 +70,7 @@ public class RobotContainer {
 
 		this.visionSubsystem = new Vision2026(Constants.VisionConstants.VISION_CONFIG, this.robotState2026);
 
-		if (isSim) {
-			this.simCoordinator = Optional.of(new SimCoordinator(
-					this.robotState2026,
-					((SwerveIOSim) swerveIO).mapleSimSwerveDrivetrain.mapleSimDrive)
-				);
-		} else {
-			this.simCoordinator = Optional.empty();
-		}
+		this.simCoordinator = Optional.empty();
 
 		this.autoBuilder = new PathPlannerAutoBuilder(this.swerveSubsystem, Constants.SwerveConstants.SWERVE_CONFIG);
 	}

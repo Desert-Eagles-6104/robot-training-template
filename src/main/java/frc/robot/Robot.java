@@ -4,12 +4,6 @@ import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.Utils;
 import com.pathplanner.lib.commands.PathfindingCommand;
 import com.pathplanner.lib.pathfinding.Pathfinding;
-import org.wpilib.vision.stream.CameraServer;
-import org.wpilib.vision.camera.UsbCamera;
-import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.driverstation.DriverStation;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.CommandScheduler;
 import frc.DELib26.autos.LocalADStarAK;
 import frc.DELib26.subsystems.vision.visionUtil.VisionFieldPoseEstimate;
 import frc.DELib26.util.LoggerUtil;
@@ -18,13 +12,17 @@ import frc.DELib26.util.RunMode;
 import frc.DELib26.util.VirtualSubsystem;
 import frc.robot.constants.Constants;
 import frc.robot.sim.SimBindings;
-import org.ironmaple.simulation.SimulatedArena;
 import org.littletonrobotics.junction.LogFileUtil;
 import org.littletonrobotics.junction.LoggedRobot;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGReader;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.CommandScheduler;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.vision.camera.UsbCamera;
+import org.wpilib.vision.stream.CameraServer;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -230,7 +228,6 @@ public class Robot extends LoggedRobot {
 
 	@Override
 	public void simulationPeriodic() {
-		SimulatedArena.getInstance().simulationPeriodic();
 
 		RobotContainer.getInstance().simCoordinator.ifPresent(simCoordinator -> simCoordinator.simulationPeriodic());
 

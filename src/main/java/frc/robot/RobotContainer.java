@@ -3,10 +3,10 @@ package frc.robot;
 import com.ctre.phoenix6.CANBus;
 import frc.DELib26.CANBus.CANBusRegistry;
 import frc.DELib26.CANBus.CANBusStatusLogger;
-import frc.DELib26.autos.PathPlannerAutoBuilder;
 import frc.DELib26.subsystems.swerve.SwerveSubsystem;
 import frc.DELib26.subsystems.swerve.swerveCommands.TeleopDrive;
 import frc.DELib26.subsystems.swerve.swerveIO.SwerveIO;
+import frc.DELib26.subsystems.swerve.swerveIO.SwerveIOHardware;
 import frc.DELib26.subsystems.swerve.swerveIO.SwerveIONoop;
 import frc.DELib26.subsystems.vision.VisionSubsystem;
 import frc.DELib26.util.RunMode;
@@ -44,7 +44,6 @@ public class RobotContainer {
 	public final VisionSubsystem visionSubsystem;
 
 	// autos
-	public final PathPlannerAutoBuilder autoBuilder;
 
 	private RobotContainer() {
 		final boolean isSim = RunMode.isSim();
@@ -54,7 +53,17 @@ public class RobotContainer {
 		this.robotState2026 = new RobotState2026();
 
 		// Temporary fallback until MapleSim supports WPILib 2027.
-		final SwerveIO swerveIO = new SwerveIONoop();
+		final SwerveIO swerveIO = switch (RunMode.current()) {
+			case REAL -> new SwerveIOHardware(
+					Constants.SwerveConstants.SWERVE_CONFIG
+			);
+			case SIM -> {
+				// TODO: Restore SwerveIOSim when MapleSim supports WPILib 2027.
+				System.err.println("MapleSim drivetrain simulation is temporarily unavailable.");
+				yield new SwerveIONoop();
+			}
+			case REPLAY -> new SwerveIONoop();
+		};
 
 		if (isSim) {
 			System.err.println("MapleSim drivetrain simulation is temporarily unavailable.");
@@ -70,8 +79,6 @@ public class RobotContainer {
 		this.visionSubsystem = new Vision2026(Constants.VisionConstants.VISION_CONFIG, this.robotState2026);
 
 		this.simCoordinator = Optional.empty();
-
-		this.autoBuilder = new PathPlannerAutoBuilder(this.swerveSubsystem, Constants.SwerveConstants.SWERVE_CONFIG);
 	}
 
 	public void configureTeleopBindings() {

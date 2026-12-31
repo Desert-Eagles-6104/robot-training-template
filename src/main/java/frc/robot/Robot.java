@@ -2,9 +2,6 @@ package frc.robot;
 
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.Utils;
-import com.pathplanner.lib.commands.PathfindingCommand;
-import com.pathplanner.lib.pathfinding.Pathfinding;
-import frc.DELib26.autos.LocalADStarAK;
 import frc.DELib26.subsystems.vision.visionUtil.VisionFieldPoseEstimate;
 import frc.DELib26.util.LoggerUtil;
 import frc.DELib26.util.MacAddressUtil;
@@ -40,20 +37,11 @@ public class Robot extends LoggedRobot {
 		Logger.recordMetadata("GitDate", BuildInfo.GIT_DATE);
 		Logger.recordMetadata("GitBranch", BuildInfo.GIT_BRANCH);
 		Logger.recordMetadata("Mac Address", MacAddressUtil.getMACAddress());
-		String dirtyMes;
-
-		switch (BuildInfo.DIRTY) {
-			case 0:
-				dirtyMes = "All changes committed";
-				break;
-			case 1:
-				dirtyMes = "Uncommitted changes";
-				break;
-			default:
-				dirtyMes = "Unknown";
-				break;
-		}
-		Logger.recordMetadata("GitDirty", dirtyMes);
+		Logger.recordMetadata("GitDirty", switch (BuildInfo.DIRTY) {
+			case 0 -> "All changes committed";
+			case 1 -> "Uncommitted changes";
+			default -> "Unknown";
+		});
 
 		Path base = LoggerUtil.getDefaultLogDirectory();
 		if (RunMode.isReplay()) {
@@ -86,7 +74,6 @@ public class Robot extends LoggedRobot {
 		Logger.start();
 		// Create the RobotContainer AFTER starting the logger!
 		RobotContainer.getInstance();
-		Pathfinding.setPathfinder(new LocalADStarAK());
 		// Notify the FMS (Field Management System) connected at robot initialization.
 		// This ensures the FMS at the time of initialization is used, as it may differ
 		// from the one present during robot construction.
@@ -103,7 +90,6 @@ public class Robot extends LoggedRobot {
 			}
 
 		}
-		CommandScheduler.getInstance().schedule(PathfindingCommand.warmupCommand());
 	}
 
 
@@ -132,7 +118,7 @@ public class Robot extends LoggedRobot {
 	}
 
 	@Override
-	public void disabledInit() {
+	public void disabledStart() {
 		CommandScheduler.getInstance().cancelAll();
 		CommandScheduler.getInstance().getActiveButtonLoop().clear();
 		RobotContainer.getInstance().disableAll();
@@ -144,11 +130,11 @@ public class Robot extends LoggedRobot {
 	}
 
 	@Override
-	public void disabledExit() {
+	public void disabledEnd() {
 	}
 
 	@Override
-	public void autonomousInit() {
+	public void autonomousStart() {
 		// if we have a vision pos resently then dosnt reset,
 		RobotContainer rc = RobotContainer.getInstance();
 		rc.simCoordinator.ifPresent(coord -> coord.resetForAutoSim());
@@ -179,12 +165,12 @@ public class Robot extends LoggedRobot {
 	}
 
 	@Override
-	public void autonomousExit() {
+	public void autonomousEnd() {
 
 	}
 
 	@Override
-	public void teleopInit() {
+	public void teleopStart() {
 		CommandScheduler.getInstance().cancelAll();
 		CommandScheduler.getInstance().getActiveButtonLoop().clear();
 		RobotContainer.getInstance().configureTeleopBindings();
@@ -201,13 +187,13 @@ public class Robot extends LoggedRobot {
 	}
 
 	@Override
-	public void teleopExit() {
+	public void teleopEnd() {
 		CommandScheduler.getInstance().cancelAll();
 		CommandScheduler.getInstance().getActiveButtonLoop().clear();
 	}
 
 	@Override
-	public void utilityInit() {
+	public void utilityStart() {
 		CommandScheduler.getInstance().cancelAll();
 		CommandScheduler.getInstance().getActiveButtonLoop().clear();
 		BindingsManager.getInstance().testModeInit();
@@ -219,11 +205,11 @@ public class Robot extends LoggedRobot {
 	}
 
 	@Override
-	public void utilityExit() {
+	public void utilityEnd() {
 	}
 
 	@Override
-	public void simulationInit() {
+	public void simulationStart() {
 	}
 
 	@Override

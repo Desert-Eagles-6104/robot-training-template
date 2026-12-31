@@ -6,7 +6,7 @@ import org.wpilib.driverstation.Alliance;
 import org.wpilib.fields.Field;
 import org.wpilib.fields.Fields;
 import org.wpilib.math.geometry.*;
-import org.wpilib.math.util.Units;
+import org.wpilib.units.Units;
 
 import java.util.EnumMap;
 
@@ -17,10 +17,13 @@ public class FieldConstants {
 
 	static {
 		FIELD_LAYOUT = Field.loadField(Fields.FRC_2026_REBUILT_WELDED);
+		FIELD_LAYOUT.setOrigin(
+			Field.OriginPosition.BLUE_ALLIANCE_WALL_RIGHT_SIDE
+		);
 	}
 
-	public static final double FIELD_WIDTH = 8.069;
-	public static final double FIELD_LENGTH = 16.540988;
+	public static final double FIELD_WIDTH = FIELD_LAYOUT.getFieldWidth();
+	public static final double FIELD_LENGTH = FIELD_LAYOUT.getFieldLength();
 
 	// 2.899 =
 	// 3.102 = 4.967
@@ -177,11 +180,11 @@ public class FieldConstants {
 
 	public static final class Hub {
 		// Dimensions
-		public static final double WIDTH = Units.inchesToMeters(47.0);
+		public static final double WIDTH = Units.Inches.toBaseUnits(47.0);
 		public static final double HEIGHT =
-			Units.inchesToMeters(72.0); // includes the catcher at the top
-		public static final double INNER_WIDTH = Units.inchesToMeters(41.7);
-		public static final double INNER_HEIGHT = Units.inchesToMeters(56.5);
+			Units.Inches.toBaseUnits(72.0); // includes the catcher at the top
+		public static final double INNER_WIDTH = Units.Inches.toBaseUnits(41.7);
+		public static final double INNER_HEIGHT = Units.Inches.toBaseUnits(56.5);
 
 		// Relevant reference points on alliance side
 		public static final Translation2d BLUE_HUB_CENTER = new Translation2d(
@@ -239,9 +242,9 @@ public class FieldConstants {
 			}
 		}
 
-		public static final double DEPTH = Units.inchesToMeters(47.0);
-		public static final double OPENING_WIDTH = Units.inchesToMeters(50.34);
-		public static final double OPENING_HEIGHT = Units.inchesToMeters(22.25);
+		public static final double DEPTH = Units.Inches.toBaseUnits(47.0);
+		public static final double OPENING_WIDTH = Units.Inches.toBaseUnits(50.34);
+		public static final double OPENING_HEIGHT = Units.Inches.toBaseUnits(22.25);
 
 		private static final EnumMap<Side, EnumMap<TrenchPoint, Translation2d>> BLUE =
 			new EnumMap<>(Side.class);
@@ -275,10 +278,10 @@ public class FieldConstants {
 	}
 
 	public static final class Tower {
-		public static final double RIGHT_UPRIGHT_Y = Units.inchesToMeters(123.97);
-		public static final double LEFT_UPRIGHT_Y = FIELD_WIDTH - Units.inchesToMeters(146.72);
+		public static final double RIGHT_UPRIGHT_Y = Units.Inches.toBaseUnits(123.97);
+		public static final double LEFT_UPRIGHT_Y = FIELD_WIDTH - Units.Inches.toBaseUnits(146.72);
 
-		public static final double UPRIGHTS_X = Units.inchesToMeters(67.06);
+		public static final double UPRIGHTS_X = Units.Inches.toBaseUnits(67.06);
 
 		public static final Pose2d BLUE_RIGHT_CLIMB_LATCH_POSE = new Pose2d(UPRIGHTS_X, RIGHT_UPRIGHT_Y, Rotation2d.k180deg);
 
@@ -319,10 +322,10 @@ public class FieldConstants {
 
 	public static class Depot {
 		// Dimensions
-		public static final double WIDTH = Units.inchesToMeters(42.0);
-		public static final double DEPTH = Units.inchesToMeters(27.0);
-		public static final double HEIGHT = Units.inchesToMeters(1.125);
-		public static final double DISTANCE_FROM_CENTER_Y = Units.inchesToMeters(75.93);
+		public static final double WIDTH = Units.Inches.toBaseUnits(42.0);
+		public static final double DEPTH = Units.Inches.toBaseUnits(27.0);
+		public static final double HEIGHT = Units.Inches.toBaseUnits(1.125);
+		public static final double DISTANCE_FROM_CENTER_Y = Units.Inches.toBaseUnits(75.93);
 
 		// Relevant reference points on alliance side
 		public static final Translation3d DEPOT_CENTER =

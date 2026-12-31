@@ -55,7 +55,7 @@ public final class Constants {
 		public static final SwerveConfig SWERVE_CONFIG = new RobotSwerveConfig();
 
 		private static final class RobotSwerveConfig extends SwerveConfig {
-			public RobotSwerveConfig() {
+			private RobotSwerveConfig() {
 				MAC_ADDRESS = "00-80-2F-39-64-5B";
 
 				CANBUS_NAME = "Canivore";
@@ -153,10 +153,11 @@ public final class Constants {
 					SWERVE_MODULE_CONSTANTS[3].DriveMotorInverted = true;
 				}
 
-				SWERVE_DRIVETRAIN_CONSTANTS = new SwerveDrivetrainConstants()
-						.withNetwork(new CANBus(CANBUS_NAME))
-						.withPigeon2Id(GYRO_ID)
-						.withPigeon2Configs(
+				SWERVE_DRIVETRAIN_CONSTANTS = new SwerveDrivetrainConstants<Pigeon2Configuration>()
+				.withPigeonType(SwerveDrivetrainConstants.PigeonArrangement.Pigeon2)
+				.withNetwork(new CANBus(CANBUS_NAME))
+				.withPigeonId(GYRO_ID)
+				.withPigeonConfigs(
 								new Pigeon2Configuration()
 										.withMountPose(
 												new MountPoseConfigs()
@@ -196,7 +197,7 @@ public final class Constants {
 		public static final double VISION_POSE_ESTIMATE_MAX_AGE_SECONDS = 0.5;
 
 		private static final class RobotVisionConfig extends VisionSubsystemConfiguration {
-			public RobotVisionConfig() {
+			private RobotVisionConfig() {
 				super.cameraConfigurations = new CameraConfiguration[] {
 					new CameraConfiguration(
 							"limelight-front",
@@ -210,7 +211,7 @@ public final class Constants {
 						),
 				};
 				this.filteredAprilTagDataForGyro = Optional.empty();
-				this.Field = FieldConstants.FIELD_LAYOUT;
+				this.fieldLayout = FieldConstants.FIELD_LAYOUT;
 			}
 		}
 	}

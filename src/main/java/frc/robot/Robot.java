@@ -2,6 +2,7 @@ package frc.robot;
 
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.Utils;
+import frc.DELib26.subsystems.motorSubsystems.motorBase.mechanismSim.MechanismSim;
 import frc.DELib26.subsystems.vision.visionUtil.VisionFieldPoseEstimate;
 import frc.DELib26.util.LoggerUtil;
 import frc.DELib26.util.MacAddressUtil;
@@ -9,6 +10,7 @@ import frc.DELib26.util.RunMode;
 import frc.DELib26.util.VirtualSubsystem;
 import frc.robot.constants.Constants;
 import frc.robot.sim.SimBindings;
+import frc.robot.subsystems.trainingFlywheel.TrainingFlywheel;
 import org.littletonrobotics.junction.LogFileUtil;
 import org.littletonrobotics.junction.LoggedRobot;
 import org.littletonrobotics.junction.Logger;
@@ -18,6 +20,7 @@ import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.CommandScheduler;
 import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.system.RobotController;
 import org.wpilib.vision.camera.UsbCamera;
 import org.wpilib.vision.stream.CameraServer;
 
@@ -27,6 +30,8 @@ import java.util.Optional;
 
 public class Robot extends LoggedRobot {
 	private Command autonomousCommand;
+	private TrainingFlywheel testFlywheel;
+	private int simulationTicks;
 
 	// Only call robot container after you start the logger!!!
 	public Robot() {
@@ -56,7 +61,14 @@ public class Robot extends LoggedRobot {
 			} catch (Exception ignored) {
 				org.wpilib.driverstation.DriverStationErrors.reportError("Could not create log directory: " + logDir, false);
 			}
-			Logger.addDataReceiver(new WPILOGWriter(logDir.toString()));
+			if (RunMode.isSim()) {
+				String filename = "akit_" + System.currentTimeMillis() + ".wpilogxz";
+				Logger.addDataReceiver(
+					new WPILOGWriter(logDir.resolve(filename).toString())
+				);
+			} else {
+				Logger.addDataReceiver(new WPILOGWriter(logDir.toString()));
+			}
 			Logger.addDataReceiver(new NT4Publisher());
 		}
 
@@ -78,6 +90,9 @@ public class Robot extends LoggedRobot {
 		// This ensures the FMS at the time of initialization is used, as it may differ
 		// from the one present during robot construction.
 		BindingsManager.getInstance().init();
+		if (RunMode.isSim()) {
+			this.testFlywheel = new TrainingFlywheel();
+		}
 		for (int i = 0; i < UsbCamera.enumerateUsbCameras().length; i++) {
 			UsbCamera cam = CameraServer.startAutomaticCapture(i);
 			try {
@@ -104,6 +119,10 @@ public class Robot extends LoggedRobot {
 		// the swerve subsystem (this is used for pose fusion)
 
 		CommandScheduler.getInstance().run();
+
+		if (RunMode.isSim()) {
+			MechanismSim.finishBatteryCycle();
+		}
 		RobotContainer.getInstance().robotState2026.setLatestFieldRelativeSpeeds(
 				RobotContainer.getInstance().swerveSubsystem.getFieldSpeeds()
 			);
@@ -171,6 +190,7 @@ public class Robot extends LoggedRobot {
 
 	@Override
 	public void teleopStart() {
+		this.simulationTicks = 0;
 		CommandScheduler.getInstance().cancelAll();
 		CommandScheduler.getInstance().getActiveButtonLoop().clear();
 		RobotContainer.getInstance().configureTeleopBindings();
@@ -184,10 +204,31 @@ public class Robot extends LoggedRobot {
 
 	@Override
 	public void teleopPeriodic() {
+		if (RunMode.isSim() && this.testFlywheel != null) {
+			this.simulationTicks++;
+
+			double output = this.simulationTicks <= 100 ? 0.5 : 0.0;
+
+			this.testFlywheel.setPercentOutput(output, false);
+
+			if (this.simulationTicks % 5 == 0
+					&& this.simulationTicks <= 200) {
+				System.out.printf(
+					"[BatteryTest] Tick=%d | Output=%.2f | Velocity=%.3f RPS | Battery=%.3f V%n",
+					this.simulationTicks,
+					output,
+					this.testFlywheel.getVelocity(),
+					RobotController.getBatteryVoltage()
+				);
+			}
+		}
 	}
 
 	@Override
 	public void teleopEnd() {
+		if (RunMode.isSim() && this.testFlywheel != null) {
+			this.testFlywheel.disableMotors();
+		}
 		CommandScheduler.getInstance().cancelAll();
 		CommandScheduler.getInstance().getActiveButtonLoop().clear();
 	}
@@ -214,9 +255,7 @@ public class Robot extends LoggedRobot {
 
 	@Override
 	public void simulationPeriodic() {
-
 		RobotContainer.getInstance().simCoordinator.ifPresent(simCoordinator -> simCoordinator.simulationPeriodic());
-
 		BindingsManager.getInstance().simBindings.ifPresent(SimBindings::periodic);
 	}
 

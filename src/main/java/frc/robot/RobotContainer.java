@@ -65,10 +65,6 @@ public class RobotContainer {
 			case REPLAY -> new SwerveIONoop();
 		};
 
-		if (isSim) {
-			System.err.println("MapleSim drivetrain simulation is temporarily unavailable.");
-		}
-
 		this.swerveSubsystem = new SwerveSubsystem(
 				swerveIO,
 				this.driverController,

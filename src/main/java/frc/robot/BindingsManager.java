@@ -1,10 +1,10 @@
 package frc.robot;
 
-import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.DELib26.util.RunMode;
 import frc.robot.autos.AutoBindings;
 import frc.robot.sim.SimBindings;
+import org.wpilib.tunable.Selectable;
+import org.wpilib.tunable.Tunables;
 
 import java.util.Optional;
 
@@ -16,7 +16,7 @@ public class BindingsManager {
 	}
 
 	// test mode chooser
-	private SendableChooser<TestModeBindings> chooser;
+	private Selectable<TestModeBindings> chooser;
 	public final Optional<SimBindings> simBindings;
 	public final AutoBindings autoBindings;
 	public final MatchBindings matchBindings;
@@ -32,21 +32,20 @@ public class BindingsManager {
 
 		this.autoBindings = new AutoBindings();
 
-		this.chooser = new SendableChooser<>();
+		this.chooser = new Selectable<>();
 		for (TestModeBindings mode : TestModeBindings.values()) {
 			if (mode.isBindingsAvailable()) {
-				chooser.addOption(mode.name(), mode);
+				chooser.add(mode.name(), mode);
 			}
 		}
-		chooser.setDefaultOption(TestModeBindings.NONE.name(), TestModeBindings.NONE);
+		chooser.addDefault(TestModeBindings.NONE.name(), TestModeBindings.NONE);
 	}
 
 	public void configureTestMode() {
-		SmartDashboard.putData("Test Mode", chooser);
+		Tunables.publish("Test Mode", chooser);
 	}
 
 	public void testModeInit() {
-		RobotContainer.getInstance().driverController.assignControllerType();
 		this.chooser.getSelected().getBindings().bind();
 	}
 

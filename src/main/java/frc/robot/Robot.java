@@ -2,15 +2,7 @@ package frc.robot;
 
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.Utils;
-import com.pathplanner.lib.commands.PathfindingCommand;
-import com.pathplanner.lib.pathfinding.Pathfinding;
-import edu.wpi.first.cameraserver.CameraServer;
-import edu.wpi.first.cscore.UsbCamera;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
-import frc.DELib26.autos.LocalADStarAK;
+import frc.DELib26.subsystems.motorSubsystems.motorBase.mechanismSim.MechanismSim;
 import frc.DELib26.subsystems.vision.visionUtil.VisionFieldPoseEstimate;
 import frc.DELib26.util.LoggerUtil;
 import frc.DELib26.util.MacAddressUtil;
@@ -18,13 +10,19 @@ import frc.DELib26.util.RunMode;
 import frc.DELib26.util.VirtualSubsystem;
 import frc.robot.constants.Constants;
 import frc.robot.sim.SimBindings;
-import org.ironmaple.simulation.SimulatedArena;
+import frc.robot.subsystems.trainingFlywheel.TrainingFlywheel;
 import org.littletonrobotics.junction.LogFileUtil;
 import org.littletonrobotics.junction.LoggedRobot;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGReader;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.CommandScheduler;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.system.RobotController;
+import org.wpilib.vision.camera.UsbCamera;
+import org.wpilib.vision.stream.CameraServer;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -32,6 +30,8 @@ import java.util.Optional;
 
 public class Robot extends LoggedRobot {
 	private Command autonomousCommand;
+	private TrainingFlywheel testFlywheel;
+	private int simulationTicks;
 
 	// Only call robot container after you start the logger!!!
 	public Robot() {
@@ -42,20 +42,11 @@ public class Robot extends LoggedRobot {
 		Logger.recordMetadata("GitDate", BuildInfo.GIT_DATE);
 		Logger.recordMetadata("GitBranch", BuildInfo.GIT_BRANCH);
 		Logger.recordMetadata("Mac Address", MacAddressUtil.getMACAddress());
-		String dirtyMes;
-
-		switch (BuildInfo.DIRTY) {
-			case 0:
-				dirtyMes = "All changes committed";
-				break;
-			case 1:
-				dirtyMes = "Uncommitted changes";
-				break;
-			default:
-				dirtyMes = "Unknown";
-				break;
-		}
-		Logger.recordMetadata("GitDirty", dirtyMes);
+		Logger.recordMetadata("GitDirty", switch (BuildInfo.DIRTY) {
+			case 0 -> "All changes committed";
+			case 1 -> "Uncommitted changes";
+			default -> "Unknown";
+		});
 
 		Path base = LoggerUtil.getDefaultLogDirectory();
 		if (RunMode.isReplay()) {
@@ -68,9 +59,16 @@ public class Robot extends LoggedRobot {
 			try {
 				Files.createDirectories(logDir);
 			} catch (Exception ignored) {
-				DriverStation.reportError("Could not create log directory: " + logDir, false);
+				org.wpilib.driverstation.DriverStationErrors.reportError("Could not create log directory: " + logDir, false);
 			}
-			Logger.addDataReceiver(new WPILOGWriter(logDir.toString()));
+			if (RunMode.isSim()) {
+				String filename = "akit_" + System.currentTimeMillis() + ".wpilogxz";
+				Logger.addDataReceiver(
+					new WPILOGWriter(logDir.resolve(filename).toString())
+				);
+			} else {
+				Logger.addDataReceiver(new WPILOGWriter(logDir.toString()));
+			}
 			Logger.addDataReceiver(new NT4Publisher());
 		}
 
@@ -81,37 +79,32 @@ public class Robot extends LoggedRobot {
 		try {
 			Files.createDirectories(sysidDir);
 		} catch (Exception ignored) {
-			DriverStation.reportError("Could not create sysid directory: " + sysidDir.toString(), false);
+			org.wpilib.driverstation.DriverStationErrors.reportError("Could not create sysid directory: " + sysidDir.toString(), false);
 		}
 
 		SignalLogger.setPath(sysidDir.toString());
 		Logger.start();
 		// Create the RobotContainer AFTER starting the logger!
 		RobotContainer.getInstance();
-	}
-
-	@Override
-	public void robotInit() {
-		Pathfinding.setPathfinder(new LocalADStarAK());
 		// Notify the FMS (Field Management System) connected at robot initialization.
 		// This ensures the FMS at the time of initialization is used, as it may differ
 		// from the one present during robot construction.
 		BindingsManager.getInstance().init();
+		if (RunMode.isSim()) {
+			this.testFlywheel = new TrainingFlywheel();
+		}
 		for (int i = 0; i < UsbCamera.enumerateUsbCameras().length; i++) {
 			UsbCamera cam = CameraServer.startAutomaticCapture(i);
 			try {
 				cam.setFPS(Constants.RobotConstants.USB_CAMERA_FPS);
 			} catch (Exception e) {
-				DriverStation.reportWarning(
+				org.wpilib.driverstation.DriverStationErrors.reportWarning(
 						"Failed to initialize camera " + i + ": " + e.getMessage(),
 						false
 				);
 			}
 
 		}
-		CommandScheduler.getInstance().schedule(PathfindingCommand.warmupCommand());
-		// In match, this is is overridden to false by the FMS so no problems there.
-		DriverStation.silenceJoystickConnectionWarning(true);
 	}
 
 
@@ -126,6 +119,10 @@ public class Robot extends LoggedRobot {
 		// the swerve subsystem (this is used for pose fusion)
 
 		CommandScheduler.getInstance().run();
+
+		if (RunMode.isSim()) {
+			MechanismSim.finishBatteryCycle();
+		}
 		RobotContainer.getInstance().robotState2026.setLatestFieldRelativeSpeeds(
 				RobotContainer.getInstance().swerveSubsystem.getFieldSpeeds()
 			);
@@ -140,7 +137,7 @@ public class Robot extends LoggedRobot {
 	}
 
 	@Override
-	public void disabledInit() {
+	public void disabledStart() {
 		CommandScheduler.getInstance().cancelAll();
 		CommandScheduler.getInstance().getActiveButtonLoop().clear();
 		RobotContainer.getInstance().disableAll();
@@ -152,11 +149,11 @@ public class Robot extends LoggedRobot {
 	}
 
 	@Override
-	public void disabledExit() {
+	public void disabledEnd() {
 	}
 
 	@Override
-	public void autonomousInit() {
+	public void autonomousStart() {
 		// if we have a vision pos resently then dosnt reset,
 		RobotContainer rc = RobotContainer.getInstance();
 		rc.simCoordinator.ifPresent(coord -> coord.resetForAutoSim());
@@ -187,12 +184,13 @@ public class Robot extends LoggedRobot {
 	}
 
 	@Override
-	public void autonomousExit() {
+	public void autonomousEnd() {
 
 	}
 
 	@Override
-	public void teleopInit() {
+	public void teleopStart() {
+		this.simulationTicks = 0;
 		CommandScheduler.getInstance().cancelAll();
 		CommandScheduler.getInstance().getActiveButtonLoop().clear();
 		RobotContainer.getInstance().configureTeleopBindings();
@@ -206,40 +204,58 @@ public class Robot extends LoggedRobot {
 
 	@Override
 	public void teleopPeriodic() {
+		if (RunMode.isSim() && this.testFlywheel != null) {
+			this.simulationTicks++;
+
+			double output = this.simulationTicks <= 100 ? 0.5 : 0.0;
+
+			this.testFlywheel.setPercentOutput(output, false);
+
+			if (this.simulationTicks % 5 == 0
+					&& this.simulationTicks <= 200) {
+				System.out.printf(
+					"[BatteryTest] Tick=%d | Output=%.2f | Velocity=%.3f RPS | Battery=%.3f V%n",
+					this.simulationTicks,
+					output,
+					this.testFlywheel.getVelocity(),
+					RobotController.getBatteryVoltage()
+				);
+			}
+		}
 	}
 
 	@Override
-	public void teleopExit() {
+	public void teleopEnd() {
+		if (RunMode.isSim() && this.testFlywheel != null) {
+			this.testFlywheel.disableMotors();
+		}
 		CommandScheduler.getInstance().cancelAll();
 		CommandScheduler.getInstance().getActiveButtonLoop().clear();
 	}
 
 	@Override
-	public void testInit() {
+	public void utilityStart() {
 		CommandScheduler.getInstance().cancelAll();
 		CommandScheduler.getInstance().getActiveButtonLoop().clear();
 		BindingsManager.getInstance().testModeInit();
 	}
 
 	@Override
-	public void testPeriodic() {
+	public void utilityPeriodic() {
 		BindingsManager.getInstance().testModePeriodic();
 	}
 
 	@Override
-	public void testExit() {
+	public void utilityEnd() {
 	}
 
 	@Override
-	public void simulationInit() {
+	public void simulationStart() {
 	}
 
 	@Override
 	public void simulationPeriodic() {
-		SimulatedArena.getInstance().simulationPeriodic();
-
 		RobotContainer.getInstance().simCoordinator.ifPresent(simCoordinator -> simCoordinator.simulationPeriodic());
-
 		BindingsManager.getInstance().simBindings.ifPresent(SimBindings::periodic);
 	}
 

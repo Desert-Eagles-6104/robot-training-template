@@ -1,12 +1,12 @@
 package frc.robot;
 
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import frc.DELib26.util.RobotState;
 import frc.robot.constants.Constants;
+import org.wpilib.math.kinematics.ChassisVelocities;
 
 public class RobotState2026 extends RobotState {
 
-	private ChassisSpeeds latestFieldRelativeSpeeds;
+	private ChassisVelocities latestFieldRelativeSpeeds;
 	private boolean kickerHasFuel = false;
 	private int fuelShotCount = 0;
 
@@ -31,11 +31,11 @@ public class RobotState2026 extends RobotState {
 		this.fuelShotCount++;
 	}
 
-	public void setLatestFieldRelativeSpeeds(ChassisSpeeds latestFieldRelativeSpeeds) {
+	public void setLatestFieldRelativeSpeeds(ChassisVelocities latestFieldRelativeSpeeds) {
 		this.latestFieldRelativeSpeeds = latestFieldRelativeSpeeds;
 	}
 
-	public ChassisSpeeds getLatestFieldRelativeSpeeds() {
+	public ChassisVelocities getLatestFieldRelativeSpeeds() {
 		return latestFieldRelativeSpeeds;
 	}
 }

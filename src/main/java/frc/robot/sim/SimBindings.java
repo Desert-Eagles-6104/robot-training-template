@@ -1,12 +1,12 @@
 package frc.robot.sim;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.wpilibj2.command.InstantCommand;
 import frc.DELib26.bindings.Bindings;
 import frc.DELib26.util.FieldUtil;
 import frc.DELib26.util.dashboard.DashboardUtils;
 import frc.robot.RobotContainer;
 import frc.robot.constants.FieldConstants;
+import org.wpilib.command2.InstantCommand;
+import org.wpilib.math.geometry.Pose2d;
 
 public class SimBindings extends Bindings {
 	private static final String DASHBOARD_FOLDER = "SimBindings";

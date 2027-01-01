@@ -3,11 +3,12 @@ import java.nio.charset.StandardCharsets
 
 plugins {
     id "java"
+    id "application"
 
-    id "edu.wpi.first.GradleRIO" version "2026.2.1"
+    id "org.wpilib.GradleRIO" version "2027.1-1.0-beta"
 
-    id "com.diffplug.spotless" version "6.25.0"
-    id "net.ltgt.errorprone" version "4.1.0"
+    id "com.diffplug.spotless" version "8.12.0"
+    id "net.ltgt.errorprone" version "4.3.0"
     id "com.peterabeles.gversion" version "1.10.3"
 
     id "idea"
@@ -16,8 +17,8 @@ plugins {
 defaultTasks "spotlessApply", "createVersionFile", "build"
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
 }
 
 def ROBOT_MAIN_CLASS = "frc.robot.Main"
@@ -25,16 +26,19 @@ def ROBOT_MAIN_CLASS = "frc.robot.Main"
 
 deploy {
     targets {
-        roborio(getTargetTypeClass("RoboRIO")) {
-            team = project.frc.getTeamNumber()
-            debug = project.frc.getDebugOrDefault(false)
+        systemcore(getTargetTypeClass("Systemcore")) {
+            team = project.wpilib.getTeamNumber()
+            useDefaultSystemcoreHostName()
+            debug = project.wpilib.getDebugOrDefault(false)
 
             artifacts {
-                frcJava(getArtifactTypeClass("FRCJavaArtifact")) {}
+                wpilibJava(getArtifactTypeClass("WPILibJavaArtifact")) {
+                    debugJni = false
+                }
 
-                frcStaticFileDeploy(getArtifactTypeClass("FileTreeArtifact")) {
+                wpilibStaticFileDeploy(getArtifactTypeClass("FileTreeArtifact")) {
                     files = project.fileTree("src/main/deploy")
-                    directory = "/home/lvuser/deploy"
+                    directory = "/home/systemcore/deploy"
                     deleteOldFiles = false
                 }
             }
@@ -42,10 +46,9 @@ deploy {
     }
 }
 
-def deployArtifact = deploy.targets.roborio.artifacts.frcJava
+def deployArtifact = deploy.targets.systemcore.artifacts.wpilibJava
 
-// Set to true to use debug for JNI (big performance hit).
-wpi.java.debugJni = false
+wpi.java.runSimWithDebugJni = false
 
 // Desktop support toggle (kept for clarity; GradleRIO uses it in some setups)
 def includeDesktopSupport = true
@@ -57,12 +60,13 @@ dependencies {
 
     implementation wpi.java.deps.wpilib()
     implementation wpi.java.vendor.java()
+    implementation "com.fasterxml.jackson.core:jackson-databind:2.18.3"
 
-    roborioDebug wpi.java.deps.wpilibJniDebug(wpi.platforms.roborio)
-    roborioDebug wpi.java.vendor.jniDebug(wpi.platforms.roborio)
+    systemcoreDebug wpi.java.deps.wpilibJniDebug(wpi.platforms.systemcore)
+    systemcoreDebug wpi.java.vendor.jniDebug(wpi.platforms.systemcore)
 
-    roborioRelease wpi.java.deps.wpilibJniRelease(wpi.platforms.roborio)
-    roborioRelease wpi.java.vendor.jniRelease(wpi.platforms.roborio)
+    systemcoreRelease wpi.java.deps.wpilibJniRelease(wpi.platforms.systemcore)
+    systemcoreRelease wpi.java.vendor.jniRelease(wpi.platforms.systemcore)
 
     if (includeDesktopSupport) {
         nativeDebug wpi.java.deps.wpilibJniDebug(wpi.platforms.desktop)
@@ -81,13 +85,13 @@ dependencies {
 
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 
-    errorprone "com.google.errorprone:error_prone_core:2.36.0"
+    errorprone "com.google.errorprone:error_prone_core:2.45.0"
 
     // AdvantageKit autolog (pull version from vendordeps/AdvantageKit.json)
     def akitFile = file("${projectDir}/vendordeps/AdvantageKit.json")
     if (akitFile.exists()) {
         def akitJson = new JsonSlurper().parseText(akitFile.text)
-        annotationProcessor "org.littletonrobotics.akit:akit-autolog:${akitJson.version}"
+        annotationProcessor "org.littletonrobotics.akit:akit-processor:${akitJson.version}"
     } else {
         logger.warn("vendordeps/AdvantageKit.json not found; skipping akit-autolog annotationProcessor.")
     }
@@ -105,26 +109,22 @@ test {
 
 
 wpi.sim.addGui().defaultEnabled = true
-wpi.sim.addDriverstation().defaultEnabled = true
+wpi.sim.addDriverstation()
 
+
+application {
+    mainClass = ROBOT_MAIN_CLASS
+}
+
+deployArtifact.configureApplication(application)
+wpi.java.configureApplication(application)
 
 jar {
-    from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
-
-    // Keep your original behavior (include sources)
     from sourceSets.main.allSource
-
-    // Keep the 2026 template backup convenience
     from("src") { into "backup/src" }
     from("vendordeps") { into "backup/vendordeps" }
     from("build.gradle") { into "backup" }
-
-    manifest edu.wpi.first.gradlerio.GradleRIOPlugin.javaManifest(ROBOT_MAIN_CLASS)
-    duplicatesStrategy = DuplicatesStrategy.INCLUDE
 }
-
-deployArtifact.jarTask = jar
-wpi.java.configureExecutableTasks(jar)
 wpi.java.configureTestTasks(test)
 
 
@@ -155,7 +155,7 @@ spotless {
         importOrder("", "java", "\\#").wildcardsLast()
         trimTrailingWhitespace()
         setEncoding(StandardCharsets.UTF_8)
-        indentWithTabs(4)
+        leadingSpacesToTabs(4)
     }
 }
 
@@ -172,8 +172,23 @@ gversion {
 tasks.withType(JavaCompile).configureEach {
     dependsOn(tasks.named("createVersionFile"))
 }
-sourceSets { main { java.srcDir(gverOut) } }
-tasks.named("compileJava") { dependsOn("createVersionFile") }
+sourceSets {
+    main {
+        java {
+            srcDir(gverOut)
+
+            // TODO: Re-enable when MapleSim supports WPILib 2027.
+            exclude "**/MapleSimSwerveDrivetrain.java"
+            exclude "**/SwerveIOSim.java"
+            // TODO: Re-enable when PathPlanner supports WPILib 2027 Beta.
+            exclude "frc/DELib26/autos/PathPlannerAutoBuilder.java"
+            exclude "frc/DELib26/autos/LocalADStarAK.java"
+            exclude "frc/DELib26/autos/DynamicPathUtil.java"
+            exclude "frc/robot/autos/AutoPaths.java"
+            exclude "frc/robot/autos/AutoCommands.java"
+        }
+    }
+}
 
 tasks.withType(Javadoc).configureEach {
     failOnError = false

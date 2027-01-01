@@ -1,47 +1,33 @@
 package frc.robot.sim;
 
-import frc.DELib26.util.FieldUtil;
-import frc.robot.constants.FieldConstants;
-import org.ironmaple.simulation.seasonspecific.rebuilt2026.Arena2026Rebuilt;
 import org.littletonrobotics.junction.Logger;
 
-/**
- * Class to handle visualization of the field in simulation mode.
- */
 public class FieldVisualization {
 
-	private static FieldVisualization instance = new FieldVisualization();
+	private static final FieldVisualization instance =
+			new FieldVisualization();
 
 	public static FieldVisualization getInstance() {
 		return instance;
 	}
 
 	public FieldVisualization() {
-		this.initializeViz();
+		initializeViz();
 	}
 
 	public void initializeViz() {
-		arena().placeGamePiecesOnField();
+		System.err.println("MapleSim field visualization is temporarily unavailable.");
 	}
 
 	public void dump() {
-		arena().outpostDump(FieldUtil.isBlueAllianceOrDefault());
+		System.err.println("MapleSim outpost simulation is unavailable.");
 	}
 
 	public void updateViz() {
-		Logger.recordOutput(
-				"FieldSimulation/Fuel",
-				arena().getGamePiecesArrayByType(FieldConstants.GamePieceConstants.GAME_PIECE_TYPE));
+		Logger.recordOutput("FieldSimulation/MapleSimAvailable", false);
 	}
 
 	public void resetFieldForAuto() {
-		arena().resetFieldForAuto();
-	}
-
-	private static Arena2026Rebuilt arena() {
-		var inst = Arena2026Rebuilt.getInstance();
-		if (inst instanceof Arena2026Rebuilt a)
-			return a;
-		throw new IllegalStateException("SimulatedArena instance is not Arena2026Rebuilt: " + inst);
+		// TODO: Restore when MapleSim supports WPILib 2027.
 	}
 }

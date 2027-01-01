@@ -1,5 +1,6 @@
 package frc.robot.constants;
 
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.MountPoseConfigs;
@@ -8,8 +9,6 @@ import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
-import edu.wpi.first.units.Units;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.DELib26.motors.PIDControllerContainer;
 import frc.DELib26.subsystems.swerve.swerveUtil.COTSTalonFXSwerveConstants.SDS.MK4i;
 import frc.DELib26.subsystems.swerve.swerveUtil.SwerveConfig;
@@ -17,6 +16,8 @@ import frc.DELib26.subsystems.vision.visionUtil.VisionSubsystemConfiguration;
 import frc.DELib26.util.RunMode;
 import frc.DELib26.util.vision.CameraConfiguration;
 import frc.DELib26.util.vision.CameraModel;
+import org.wpilib.command2.sysid.SysIdRoutine;
+import org.wpilib.units.Units;
 
 import java.util.Optional;
 
@@ -54,7 +55,7 @@ public final class Constants {
 		public static final SwerveConfig SWERVE_CONFIG = new RobotSwerveConfig();
 
 		private static final class RobotSwerveConfig extends SwerveConfig {
-			public RobotSwerveConfig() {
+			private RobotSwerveConfig() {
 				MAC_ADDRESS = "00-80-2F-39-64-5B";
 
 				CANBUS_NAME = "Canivore";
@@ -152,10 +153,11 @@ public final class Constants {
 					SWERVE_MODULE_CONSTANTS[3].DriveMotorInverted = true;
 				}
 
-				SWERVE_DRIVETRAIN_CONSTANTS = new SwerveDrivetrainConstants()
-						.withCANBusName(CANBUS_NAME)
-						.withPigeon2Id(GYRO_ID)
-						.withPigeon2Configs(
+				SWERVE_DRIVETRAIN_CONSTANTS = new SwerveDrivetrainConstants<Pigeon2Configuration>()
+				.withPigeonType(SwerveDrivetrainConstants.PigeonArrangement.Pigeon2)
+				.withNetwork(new CANBus(CANBUS_NAME))
+				.withPigeonId(GYRO_ID)
+				.withPigeonConfigs(
 								new Pigeon2Configuration()
 										.withMountPose(
 												new MountPoseConfigs()
@@ -195,7 +197,7 @@ public final class Constants {
 		public static final double VISION_POSE_ESTIMATE_MAX_AGE_SECONDS = 0.5;
 
 		private static final class RobotVisionConfig extends VisionSubsystemConfiguration {
-			public RobotVisionConfig() {
+			private RobotVisionConfig() {
 				super.cameraConfigurations = new CameraConfiguration[] {
 					new CameraConfiguration(
 							"limelight-front",
@@ -209,7 +211,7 @@ public final class Constants {
 						),
 				};
 				this.filteredAprilTagDataForGyro = Optional.empty();
-				this.aprilTagFieldLayout = FieldConstants.FIELD_LAYOUT;
+				this.fieldLayout = FieldConstants.FIELD_LAYOUT;
 			}
 		}
 	}
